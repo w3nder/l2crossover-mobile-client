@@ -34,7 +34,7 @@ signal pack_ready(name: String, ok: bool)
 const PACK_DIR: = "user://packs"
 const PORT: = 8089
 const PROD_HOST: = "142.132.139.17"
-const PROD_CONTENT: = "http://files.l2cor.com:8089"
+const PROD_CONTENT: = "https://assets.unkbot.com/l2"
 
 
 const OLD_LAN_HOST: = "192.168.1.101"

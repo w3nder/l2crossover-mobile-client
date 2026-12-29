@@ -8,3 +8,6 @@ export_presets.cfg
 .import/
 # OS
 .DS_Store
+
+# builds do APK (CI gera como artifact)
+/build/

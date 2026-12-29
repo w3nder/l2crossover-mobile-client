@@ -61,7 +61,6 @@ jobs:
           mkdir -p android/build
           unzip -q "$TPL" -d android/build
           echo "${GODOT_VERSION}.stable" > android/build/version.txt
-          touch android/build/.gdignore
           # sobrepõe os fontes Java (KeepAlive / LiveStream / RtpSender / GodotApp custom)
           cp android/src/com/godot/game/*.java android/build/src/main/java/com/godot/game/
           # injeta permissões (antes de <application>) e serviços (antes de </application>)

@@ -113,7 +113,7 @@ func _run() -> void:
 	Content.forget_failures()
 	_say("Checking for updates...", "", 0.0)
 	await Content.refresh_manifest()
-	var core := Content.core_packs()
+	var core = Content.core_packs()
 	if core.is_empty():
 		if Content.has_code():
 			_go()     # no server: play what is cached
@@ -123,8 +123,8 @@ func _run() -> void:
 		return
 	# The code pack too, when Content could not update it at start (server
 	# slow or down then): fetched now, used from the next start.
-	var todo := Content.outdated([Content.CODE_PACK] + core)
-	var restart := todo.has(Content.CODE_PACK) or not _net_loaded()
+	var todo = Content.outdated([Content.CODE_PACK] + core)
+	var restart = todo.has(Content.CODE_PACK) or not _net_loaded()
 	if todo.is_empty():
 		_go()
 		return
@@ -134,7 +134,7 @@ func _run() -> void:
 	var done := 0
 	var failed := false
 	for n in todo:
-		var size := Content.pack_size(n)
+		var size = Content.pack_size(n)
 		# The fetch runs as its own coroutine; this loop draws its progress.
 		var finished := [false, false]
 		_fetch(n, finished)

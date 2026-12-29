@@ -132,4 +132,4 @@ jobs:
           gh release create latest build/l2crossover.apk \
             --title "L2 Crossover — build mais recente" \
             --notes "APK (${{ steps.sign.outputs.mode }}) gerado do commit ${{ github.sha }}. Plugins nativos: KeepAlive + LiveStream." \
-            --prerelease
+            --latest

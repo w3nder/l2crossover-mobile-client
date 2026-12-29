@@ -27,7 +27,9 @@ fx/                    # 13 scripts de efeitos
 *.gd                   # player, terrain, geo, nameplates, lobby, login, char_create, audio, l2font…
 docs/
   REVERSE_ENGINEERING.md   # como foi recuperado, detalhes
+  PROTOCOL.md              # protocolo de rede (login/game, opcodes, cifras) — HF 273
   cdn_manifest.json        # lista dos packs de arte no CDN
+web-bridge/                # ponte WebSocket->TCP (só pro build web)
 ```
 
 141 scripts, ~66k linhas.

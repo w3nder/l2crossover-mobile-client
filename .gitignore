@@ -11,3 +11,6 @@ export_presets.cfg
 
 # builds do APK (CI gera como artifact)
 /build/
+
+# cache do wrangler (npx)
+.wrangler/

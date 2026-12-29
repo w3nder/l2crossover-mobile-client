@@ -27,10 +27,13 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: ''        # evita o pacote obsoleto 'tools' (quebra o setup)
 
-      - name: Install Android build-tools / platform
+      - name: Install Android build-tools (apksigner/zipalign)
         run: |
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platform-tools" "build-tools;34.0.0"
 
       - name: Download Godot ${{ env.GODOT_VERSION }} (headless) + export templates
         run: |

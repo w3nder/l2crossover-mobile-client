@@ -62,7 +62,9 @@ jobs:
           unzip -q "$TPL" -d android/build
           echo "${GODOT_VERSION}.stable" > android/build/version.txt
           # compacta as .so no APK (extractNativeLibs=true) -> APK ~64MB como o original (em vez de ~149MB)
-          echo "compress_native_libraries=true" >> android/build/gradle.properties
+          # Godot passa -Pcompress_native_libraries na CLI (sobrepondo gradle.properties), entao forçamos direto no build.gradle
+          sed -i 's/useLegacyPackaging shouldUseLegacyPackaging()/useLegacyPackaging true/' android/build/build.gradle
+          grep -n 'useLegacyPackaging' android/build/build.gradle
           # sobrepõe os fontes Java (KeepAlive / LiveStream / RtpSender / GodotApp custom)
           cp android/src/com/godot/game/*.java android/build/src/main/java/com/godot/game/
           # injeta permissões (antes de <application>) e serviços (antes de </application>)

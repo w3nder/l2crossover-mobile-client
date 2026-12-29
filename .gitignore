@@ -1,10 +1,9 @@
 # Godot editor cache (regenerado ao abrir o projeto)
 .godot/
-# exports / builds
+# exports / builds (export_presets.cfg É versionado: assinatura vem por env no CI)
 *.apk
 *.aab
 *.pck
-export_presets.cfg
 .import/
 # OS
 .DS_Store

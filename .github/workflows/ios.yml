@@ -13,14 +13,19 @@ env:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v5
 
-      - name: Seleciona Xcode
+      - name: Seleciona o Xcode mais novo (Godot 4.7.2 precisa do SDK do iOS 26)
         run: |
-          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          echo "Xcodes disponiveis:"; ls -d /Applications/Xcode*.app
+          NEW=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          [ -z "$NEW" ] && NEW=/Applications/Xcode.app
+          echo "usando: $NEW"
+          sudo xcode-select -s "$NEW/Contents/Developer"
           xcodebuild -version
+          echo "iOS SDKs:"; xcodebuild -showsdks | grep -i ios || true
 
       - name: Baixa Godot (editor macOS) + export templates
         run: |

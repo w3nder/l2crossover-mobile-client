@@ -13,3 +13,6 @@
 
 # cache do wrangler (npx)
 .wrangler/
+
+# build template do Android (gerado no CI)
+android/build/

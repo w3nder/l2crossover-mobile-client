@@ -10,11 +10,12 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write          # criar/atualizar o GitHub Release
+  contents: write
 
 env:
   GODOT_VERSION: 4.7.2
   GODOT_REL: 4.7.2-stable
+  NDK_VERSION: 29.0.14206865
 
 jobs:
   build:
@@ -31,19 +32,19 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: ''        # evita o pacote obsoleto 'tools' (quebra o setup)
+          packages: ''
 
-      - name: Install Android build-tools (apksigner/zipalign)
+      - name: Install Android SDK packages (platform 36, build-tools, NDK)
         run: |
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager "platform-tools" "build-tools;34.0.0"
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;${NDK_VERSION}"
 
-      - name: Download Godot ${{ env.GODOT_VERSION }} (headless) + export templates
+      - name: Download Godot ${{ env.GODOT_VERSION }} + templates
         run: |
           set -e
           BASE="https://github.com/godotengine/godot/releases/download/${GODOT_REL}"
-          curl -sL -o godot.zip  "$BASE/Godot_v${GODOT_REL}_linux.x86_64.zip"
-          curl -sL -o tmpl.tpz   "$BASE/Godot_v${GODOT_REL}_export_templates.tpz"
+          curl -sL -o godot.zip "$BASE/Godot_v${GODOT_REL}_linux.x86_64.zip"
+          curl -sL -o tmpl.tpz  "$BASE/Godot_v${GODOT_REL}_export_templates.tpz"
           unzip -q godot.zip
           mv Godot_v${GODOT_REL}_linux.x86_64 /usr/local/bin/godot
           chmod +x /usr/local/bin/godot
@@ -51,6 +52,27 @@ jobs:
           unzip -q tmpl.tpz
           mv templates/* "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
           godot --headless --version
+
+      - name: Set up custom Android build template (plugins nativos)
+        run: |
+          set -e
+          TPL="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/android_source.zip"
+          rm -rf android/build
+          mkdir -p android/build
+          unzip -q "$TPL" -d android/build
+          echo "${GODOT_VERSION}.stable" > android/build/version.txt
+          touch android/build/.gdignore
+          # sobrepõe os fontes Java (KeepAlive / LiveStream / RtpSender / GodotApp custom)
+          cp android/src/com/godot/game/*.java android/build/src/main/java/com/godot/game/
+          # injeta permissões (antes de <application>) e serviços (antes de </application>)
+          MF=android/build/src/main/AndroidManifest.xml
+          awk -v pf=android/manifest/permissions.xml -v sf=android/manifest/services.xml '
+            /<application/ && !p { while ((getline l < pf) > 0) print l; p=1 }
+            /<\/application>/ && !s { while ((getline l < sf) > 0) print l; s=1 }
+            { print }
+          ' "$MF" > "$MF.new" && mv "$MF.new" "$MF"
+          echo "=== manifest resultante (perms + services) ==="
+          grep -nE 'uses-permission|<service|KeepAliveService|LiveStreamService|foregroundServiceType' "$MF"
 
       - name: Prepare signing keystore
         id: sign
@@ -60,19 +82,17 @@ jobs:
           if [ -n "$KS_B64" ]; then
             echo "$KS_B64" | base64 -d > "$HOME/release.jks"
             echo "mode=release" >> "$GITHUB_OUTPUT"
-            echo "Assinatura: RELEASE (keystore dos secrets)"
           else
             keytool -keyalg RSA -genkeypair -alias androiddebugkey \
               -keypass android -keystore "$HOME/debug.keystore" -storepass android \
               -dname "CN=Android Debug,O=Android,C=US" -validity 10000 -deststoretype pkcs12
             echo "mode=debug" >> "$GITHUB_OUTPUT"
-            echo "Assinatura: DEBUG (sem secrets de release configurados)"
           fi
 
       - name: Import project
         run: godot --headless --path . --import || true
 
-      - name: Export APK (${{ steps.sign.outputs.mode }})
+      - name: Export APK (${{ steps.sign.outputs.mode }}, gradle)
         env:
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /home/runner/debug.keystore
           GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
@@ -106,5 +126,5 @@ jobs:
           gh release delete latest --yes --cleanup-tag 2>/dev/null || true
           gh release create latest build/l2crossover.apk \
             --title "L2 Crossover — build mais recente" \
-            --notes "APK (${{ steps.sign.outputs.mode }}) gerado automaticamente do commit ${{ github.sha }}." \
+            --notes "APK (${{ steps.sign.outputs.mode }}) gerado do commit ${{ github.sha }}. Plugins nativos: KeepAlive + LiveStream." \
             --prerelease

@@ -10,7 +10,7 @@ APK Android gerado automaticamente pelo CI a cada commit em `main`:
 
 **→ [Baixar o APK mais recente](../../releases/latest/download/l2crossover.apk)** · [Página de releases](../../releases/latest)
 
-- Android **arm64** (a grande maioria dos aparelhos). Requer habilitar "instalar de fontes desconhecidas".
+- Android **arm64-v8a + armeabi-v7a** (cobre praticamente todos os aparelhos). Requer habilitar "instalar de fontes desconhecidas".
 - O conteúdo (código + arte) é baixado em runtime do servidor de conteúdo; o APK em si é pequeno.
 
 ## O que é isto

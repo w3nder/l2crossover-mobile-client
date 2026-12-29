@@ -28,7 +28,8 @@ fx/                    # 13 scripts de efeitos
 docs/
   REVERSE_ENGINEERING.md   # como foi recuperado, detalhes
   PROTOCOL.md              # protocolo de rede (login/game, opcodes, cifras) — HF 273
-  cdn_manifest.json        # lista dos packs de arte no CDN
+  SERVER_SETUP.md          # subir Mobius HF + servidor de conteúdo e parear o cliente
+  cdn_manifest.json        # lista dos packs (código + arte) no CDN
 web-bridge/                # ponte WebSocket->TCP (só pro build web)
 ```
 

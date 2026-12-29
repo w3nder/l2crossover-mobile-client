@@ -4,6 +4,15 @@ Código-fonte GDScript do cliente mobile do **L2 Crossover Reborn** (servidor pr
 
 > **Nota:** código obtido por decompilação de um cliente de terceiros, para estudo e interoperabilidade. Verifique a situação legal antes de redistribuir publicamente.
 
+## 📥 Baixar o APK
+
+APK Android gerado automaticamente pelo CI a cada commit em `main`:
+
+**→ [Baixar o APK mais recente](../../releases/latest/download/l2crossover.apk)** · [Página de releases](../../releases/latest)
+
+- Android **arm64** (a grande maioria dos aparelhos). Requer habilitar "instalar de fontes desconhecidas".
+- O conteúdo (código + arte) é baixado em runtime do servidor de conteúdo; o APK em si é pequeno.
+
 ## O que é isto
 
 O APK original é um *bootstrapper* fino: ao rodar, baixa o código (`core_code.pck`) e a arte (modelos 3D, terreno, sons) de um CDN e monta o cliente em runtime. Este repositório contém o **código** completo — a lógica do cliente (login, protocolo de rede, UI, regras). A **arte** (packs `core_chars_*`, tiles, texturas) fica no CDN do servidor e **não** está aqui (binários grandes, não é código). Ver `docs/cdn_manifest.json` para a lista dos packs de arte.

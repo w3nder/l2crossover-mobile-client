@@ -102,11 +102,17 @@ jobs:
         run: |
           set -e
           mkdir -p build
-          if [ "${{ steps.sign.outputs.mode }}" = "release" ]; then
-            godot --headless --path . --export-release "Android" build/l2crossover.apk
-          else
-            godot --headless --path . --export-debug "Android" build/l2crossover.apk
-          fi
+          echo "=== DIAG: estado do build template ==="
+          pwd
+          echo "-- android/build (topo) --"; ls -la android/build | head
+          echo "-- version.txt --"; ls -la android/build/version.txt || echo "AUSENTE"; echo "[conteudo]"; cat android/build/version.txt; echo "[fim]"
+          echo "-- todos version.txt --"; find android -name version.txt
+          echo "-- GodotApp.java presente? --"; ls -la android/build/src/main/java/com/godot/game/
+          echo "=== export (verbose; filtra version/build-dir) ==="
+          FLAG=--export-release; [ "${{ steps.sign.outputs.mode }}" = "release" ] || FLAG=--export-debug
+          godot --headless --verbose --path . $FLAG "Android" build/l2crossover.apk 2>&1 | tee /tmp/exp.log | \
+            grep -iE 'version|android/build|gradle|no version info|reinstall|export template' | head -40 || true
+          echo "=== tail do log ==="; tail -15 /tmp/exp.log
           test -f build/l2crossover.apk
           ls -lh build/
 

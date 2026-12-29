@@ -1,0 +1,10 @@
+# Godot editor cache (regenerado ao abrir o projeto)
+.godot/
+# exports / builds
+*.apk
+*.aab
+*.pck
+export_presets.cfg
+.import/
+# OS
+.DS_Store

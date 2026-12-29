@@ -1,0 +1,13 @@
+[Unit]
+Description=L2 web bridge - websockify (login)
+After=network.target
+
+[Service]
+# Ajuste a porta de escuta e o alvo TCP do seu loginserver Mobius.
+ExecStart=/usr/bin/websockify --verbose 127.0.0.1:39320 127.0.0.1:39206
+Restart=always
+RestartSec=3
+User=nobody
+
+[Install]
+WantedBy=multi-user.target

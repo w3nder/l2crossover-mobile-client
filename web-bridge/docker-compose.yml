@@ -1,0 +1,18 @@
+# Ponte WebSocket->TCP para o build web do cliente L2 Crossover.
+# Sobe dois relays websockify (login e game). Veja README.md e .env.example.
+services:
+  ws-login:
+    image: python:3.12-slim
+    restart: unless-stopped
+    command: >
+      sh -c "pip install --no-cache-dir websockify==0.12.0 &&
+             websockify --verbose 0.0.0.0:${LOGIN_WS_PORT:-39320} ${LOGIN_TARGET:-127.0.0.1:39206}"
+    network_mode: host      # para alcançar 127.0.0.1:<porta do Mobius> no host
+
+  ws-game:
+    image: python:3.12-slim
+    restart: unless-stopped
+    command: >
+      sh -c "pip install --no-cache-dir websockify==0.12.0 &&
+             websockify --verbose 0.0.0.0:${GAME_WS_PORT:-39321} ${GAME_TARGET:-127.0.0.1:38877}"
+    network_mode: host
